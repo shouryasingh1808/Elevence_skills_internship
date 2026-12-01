@@ -21,3 +21,7 @@ MIN_WORDS = 5
 
 MIN_TEXT_CHARS = 20           
 PDF_RENDER_SCALE = 2        
+EVIDENCE_FILE = DATA / "task5_evidence.jsonl"
+UPLOAD_INDEX = DATA / "task5_uploads.json"
+RETENTION_HOURS = 24           
+JOB_TIME_LIMIT_SECONDS = 30   
