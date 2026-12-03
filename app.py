@@ -4,16 +4,28 @@ import streamlit as st
 
 from Task_1 import config as clock
 from Task_2.tickets import tickets
+import Task_3.scanner as scanner
+from Task_3 import monitor
 from Task_4.config import ACCESS_LEVELS
 from Task_4.filters import allowed_by_access, valid_on
 from Task_4.loader import load_documents
 from chatbot.engine import handle_message, run_timeouts
+from chatbot.files import deliver_finished, handle_upload  # NEW (Task 5)
 
 st.title("CUSTOMER SUPPORT CHATBOT 🤖")
 
 if "chats" not in st.session_state:  # NEW (Task 6): har customer ki apni chat
     st.session_state.chats = {}
     st.session_state.last = {}
+
+
+def show_notifications(notes):  # NEW (Task 5): queued file ke jawab sahi chat mein
+    for n in notes:
+        chat_list = st.session_state.chats.setdefault(n["customer"], [])
+        chat_list.append({"role": "Bot", "content": n["reply"]})
+
+
+show_notifications(deliver_finished())  # NEW (Task 5)
 
 with st.sidebar:
     st.header("Demo controls")
@@ -32,8 +44,10 @@ with st.sidebar:
 
     if st.button("Run timeouts"):
         out = run_timeouts()
+        show_notifications(out["file_notifications"])  # NEW (Task 5)
         st.write(f"Timeouts: {len(out['timeouts'])} | New tickets: {len(out['tickets'])}")
         st.write(f"Sessions ended: {len(out['sessions_ended'])}")  # NEW (Task 6)
+        st.write(f"Expired files deleted: {len(out['files_deleted'])}")  # NEW (Task 5)
         for e in out["sla_events"]:
             st.write(f"{e['ticket']}: {e['event']}")
 
@@ -50,6 +64,18 @@ if btn and message:
         chat.append({"role": "Customer", "content": message})
         chat.append({"role": "Bot", "content": result["reply"]})
         st.session_state.last[customer_id] = result
+    except Exception as e:
+        st.error(f"Error: {e}")
+
+# NEW (Task 5): file upload
+uploaded = st.file_uploader("Attach a screenshot or invoice", type=["png", "jpg", "jpeg", "pdf"],
+                            key=f"file-{customer_id}")
+if st.button("Upload file") and uploaded is not None:
+    try:
+        with st.spinner("Checking your file..."):
+            out = handle_upload(customer_id, uploaded.getvalue(), uploaded.name)
+        chat.append({"role": "Customer", "content": f"[file: {uploaded.name}]"})
+        chat.append({"role": "Bot", "content": out["reply"]})
     except Exception as e:
         st.error(f"Error: {e}")
 
@@ -89,3 +115,8 @@ with st.expander("Knowledge base (demo view)"):
             continue
         ok = "valid" if valid_on(d, today) else "not valid"
         st.write(f"{d['file']} | v{d['version']} | {d['access']} | {d['region']} | {d['product']} | {ok} today")
+
+with st.expander("Knowledge base updates (Task 3)"):
+    manifest = scanner.load_manifest()
+    st.write(f"Active version: {manifest.get('active_version')} | previous: {manifest.get('previous_version')} | pending: {manifest.get('pending')}")
+    st.json(monitor.summary())

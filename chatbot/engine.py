@@ -2,6 +2,7 @@
 
 import time
 
+from chatbot import files
 from Task_1.pipeline import handle_message as task1_message, get_state, check_timeouts
 from Task_2.pipeline import process_conversation
 from Task_2.sla import check_all_tickets
@@ -77,6 +78,7 @@ def handle_message(customer_id, message, user_level=DEFAULT_USER_LEVEL, region=N
     analysis["language"] = language
     if is_followup:
         language = pending["language"]
+    files.remember_language(session_id, language)
 
     reason = None if (escalating or is_followup) else needs_clarification(analysis)
     wants_kb = analysis["intent"] == "question" or analysis.get("has_question", False)
@@ -109,6 +111,9 @@ def handle_message(customer_id, message, user_level=DEFAULT_USER_LEVEL, region=N
     reply = clean_text(reply)
     output = {**result, "reply": reply, "tickets": outcomes, "kb": kb,
               "session": session, "clarification": reason}
+    if state.escalated and session_id not in ticketed:
+        extra, outcomes = create_tickets_for(session_id, analysis["sentiment"])
+        files.sync_evidence(session_id)
     monitor.record_message(output, (time.perf_counter() - started) * 1000)
     return output
 
@@ -125,4 +130,5 @@ def run_timeouts():
 
     ended = expire_idle_sessions(summarize_session)
     sla_events = check_all_tickets()
-    return {"timeouts": records, "tickets": made, "sessions_ended": ended, "sla_events": sla_events}
+    return {"timeouts": records, "tickets": made, "sessions_ended": ended,
+            "sla_events": sla_events, **files.housekeeping()}

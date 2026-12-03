@@ -1,0 +1,10 @@
+{
+  "up-0001": {
+    "id": "up-0001",
+    "customer": "demo-user",
+    "file": "up-0001.png",
+    "status": "stored",
+    "uploaded_at": "2026-12-03T13:47:02.410421+05:30",
+    "expires_at": "2026-12-04T13:47:02.410421+05:30"
+  }
+}
