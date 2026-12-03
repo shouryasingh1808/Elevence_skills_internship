@@ -1,74 +1,83 @@
 # Elevence Support Chatbot
 
-A customer-support chatbot that understands how the customer feels, escalates risky or unresolved conversations, and turns them into prioritised support tickets with SLA tracking.
+A customer-support chatbot that understands how the customer feels, answers from a controlled knowledge base, checks uploaded files, works in several languages and turns unresolved problems into prioritised support tickets.
 
-Built with Python,Streamlit and the Groq LLM API (`openai/gpt-oss-120b`).
+Built with Python, Streamlit, the Groq LLM API (`openai/gpt-oss-120b`), scikit-learn and Tesseract OCR.
 
-**Status:** Task 1 and Task 2 are done and tested. Tasks 3 to 6 are in progress.
+## Tasks
 
-## What it does
-
-- **Understands each message.** Sentiment (positive, neutral, negative, frustrated, urgent, sarcastic), language, risk type and confidence scores, using the recent conversation history.
-- **Adjusts the reply tone** to the customer's mood. Business policies stay fixed (no refund promises, no sensitive data).
-- **Escalates** on repeated negative messages, on high-risk issues (account compromise, duplicate payment, legal threat, even when the customer is calm) and when a negative conversation stays unresolved for more than 15 minutes.
-- **Routes by time.** Outside business hours, urgent cases go to an on-call queue and normal ones are scheduled for the next working day.
-- **Creates support tickets** from escalated conversations: extracts order, product, issue, evidence and contact, asks for missing details, calculates priority, sets an SLA deadline and assigns an agent.
-- **Tracks SLAs** in working time only (weekends and holidays are skipped), warns at 75% of the time and escalates automatically after a breach.
-- **Detects duplicates**, groups related issues of the same order and keeps unrelated issues separate.
-- **Protects privacy.** Emails, phone numbers and card numbers are masked before anything is sent to the LLM or shown in a handoff note.
+| Task | What it adds | Details |
+|---|---|---|
+| 1. Sentiment and escalation | Mood and risk detection, tone-based replies, escalation, time-based queues | [Task_1](Task_1/README.md) |
+| 2. Ticketing | Ticket extraction, priority, SLA, agent routing, duplicates, handoff note | [Task_2](Task_2/README.md) |
+| 3. Knowledge base updates | Validation, quarantine, quality gate, versions, rollback, scheduler, monitoring | [Task_3](Task_3/README.md) |
+| 4. Knowledge assistant | Cited answers with access, date, region and product rules | [Task_4](Task_4/README.md) |
+| 5. File analysis | Safe upload, OCR, comparison with the customer's claim, retention | [Task_5](Task_5/README.md) |
+| 6. Multilingual and sessions | English, Hindi, Hinglish, Spanish, French; session summaries | [Task_6](Task_6/README.md) |
 
 ## Design idea
 
-The LLM only **understands** text (mood, risk, extracted details). All **decisions** (escalate or not, which queue, priority, deadline, which agent) are plain Python rules, so results are consistent and easy to test. All thresholds, business hours, SLA hours, holidays and agents live in config files, and a simulated clock (`set_time`) makes after-hours and SLA cases testable.
+The LLM **understands and writes** text (mood, intent, extracted details, answers, translations). Rules in Python **decide** (escalation, queue, priority, deadline, document access, file verdict, activation and rollback). Decisions are therefore predictable and testable, and a simulated clock (`set_time`) makes time-based cases reproducible.
+
+## How a message flows
+
+`chatbot/engine.py`: open or restore the session (6), analyse the message (1), pick the language (6), ask for clarification if unsure (6), answer from the knowledge base for questions (4), create tickets if escalated (2), record monitoring data (3). Uploaded files go through `chatbot/files.py` (5).
 
 ## Project structure
 
 | Folder / file | Purpose |
 |---|---|
-| `Task_1/` | Sentiment analyzer, conversation state, escalation rules, queue routing, escalation records, tone-based replies |
-| `Task_2/` | Ticket extraction, masking, priority, SLA engine, routing, duplicate detection, handoff summary |
-| `chatbot/` | `engine.py` joins Task 1 and Task 2: a ticket is created when Task 1 escalates a conversation |
-| `app.py` | Main Streamlit app (chat, mood, escalation, tickets, fake time) |
-| `app_task1.py`, `app_task2.py` | Separate demos for each task |
-| `Base_chatbot/` | Chatbot from the training course (FAQ bot) |
-| `Data/` | Test case files |
+| `Task_1/` to `Task_6/` | One package per task, each with its own README |
+| [`chatbot/`](chatbot/README.md) | Joins the tasks: `engine.py` (messages), `files.py` (uploads) |
+| `app.py` | Main Streamlit app |
+| `app_task1.py` to `app_task6.py` | Separate demo per task |
+| `Data/` | Knowledge base, test cases and runtime data |
+| [`Base_chatbot/`](Base_chatbot/README.md) | Chatbot from the training course (separate from the main app) |
+| `Docs/screenshots/` | Test run screenshots |
 
-## How to run
+## Setup
 
-1. Python 3.10 or newer.
-2. Create a virtual environment and install the packages:
+1. Python 3.12 or newer (required by the pinned NumPy version).
+2. Install Tesseract OCR (macOS: `brew install tesseract`, Ubuntu: `sudo apt install tesseract-ocr`, Windows: the Tesseract installer). Set `TESSERACT_CMD` in `Task_5/config.py` to its path, or `None` if it is on the PATH.
+3. Create a virtual environment and install the packages:
 
         python -m venv .venv
         source .venv/bin/activate        # Windows: .venv\Scripts\activate
-        pip install groq python-dotenv tzdata streamlit
+        pip install -r requirements.txt
+        pip install pytesseract pypdfium2 scikit-learn
 
-3. Create a `.env` file in the project root:
+4. Create a `.env` file in the project root:
 
         GROQ_API_KEY=your_key_here
 
-4. Start the app:
+5. Start the app:
 
         streamlit run app.py
 
-The sidebar has a **fake time** option and a **Run timeouts** button to try after-hours cases and the 15-minute rule.
+## Using the app
+
+The sidebar selects the customer ID, user level, region and an optional fake time. **Run timeouts** applies the 15-minute escalation, ends idle sessions, checks SLAs, deletes expired files and delivers finished file jobs.
 
 ## Tests
 
-Each part has a runner that prints PASS or FAIL for every case.
-
-| Command | Cases | Result |
+| Command | Cases | Needs |
 |---|---|---|
-| `python -m Task_1.run_cases` | Sarcasm, calm high-risk, after-hours, repeated negative, 15-minute timeout | 14/14 |
-| `python -m Task_2.run_cases` | Duplicates, unavailable teams, after-hours, SLA runtime changes, weekends | 15/15 |
-| `python -m chatbot.run_cases` | Task 1 and Task 2 together, session isolation | 8/8 |
+| `python -m Task_1.run_cases` | 14 | Groq |
+| `python -m Task_2.run_cases` | 15 | Groq |
+| `python -m Task_3.run_cases` | 12 | simulated quality and health checks |
+| `python -m Task_4.run_cases` | 14 | Groq |
+| `python -m Task_5.run_cases` | 15 | Tesseract |
+| `python -m Task_6.run_cases` | 18 | Groq |
+| `python -m chatbot.run_cases` | 18 | Groq |
 
-The runners call the Groq API, so a label (for example severity) can occasionally differ between runs.
+Runners that call the LLM can occasionally differ between runs.
 
 ## Known limits
 
-- If a conversation contains a high-risk issue, all tickets created from it are marked critical.
-- Replies and tickets are not yet fully multilingual (planned in Task 6).
+- Tickets, sessions and the background file queue are held in memory and are lost on restart.
+- The user level, region and customer ID are chosen in the demo. A real system would take them from a login.
+- Prompt-injection detection is a list of English patterns and cannot catch every wording.
 
 ## Credits
 
-- The base chatbot comes from the training course repository (`aslin72/GEN---AI-course`) and was adapted for this internship.
+The base chatbot comes from the training course repository (`aslin72/GEN---AI-course`) and was adapted for this internship.

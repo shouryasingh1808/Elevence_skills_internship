@@ -10,7 +10,7 @@ Reads every customer message, understands the mood and risk, adjusts the reply t
   - a high-risk issue (account compromise, duplicate payment, legal threat), even if the customer is calm
   - a negative conversation unresolved for **more than** 15 minutes, checked automatically without a new message
 - **Queues.** Business hours are Monday to Saturday, 9:00 to 18:00 IST. Outside them, urgent or high-risk cases go to the **on-call queue** and normal complaints are scheduled for the **next working day**. Inside business hours they go to the agent queue.
-- **Tone.** The reply tone follows the mood. The business policy (no refund promises, no sensitive data, no legal arguments) never changes. The next step shown to the customer is written by Python, not by the LLM.
+- **Tone.** The reply tone follows the mood. The business policy (no refund promises, no sensitive data, no legal arguments) never changes. The next step is chosen by Python; the LLM only words it.
 - **Escalation record.** Every escalation stores the reason, the condition that fired and a conversation summary.
 
 ## Files
@@ -36,8 +36,11 @@ Everything is in `config.py`: business days and hours, the number of negative me
 
 Result: **14/14 passed.** Cases cover sarcasm (English and Hinglish), calm high-risk complaints, after-hours requests, repeated negative messages and the 15-minute boundary (15 minutes does not escalate, 16 does).
 
-![Task 1 tests](../Docs/screenshots/task1_run_cases.png) 
+![Task 1 tests](../Docs/screenshots/task1_run_cases.png)
+
 ## Known limits
 
-- `LOW_CONFIDENCE_THRESHOLD` exists in `config.py` but is not used yet (planned with Task 6).
+- `LOW_CONFIDENCE_THRESHOLD` exists in `config.py` but is not used. Clarification questions use the thresholds in `Task_6/config.py`.
+- Task 1 sends the message text to the LLM without masking, and the escalation summary is saved without masking.
+- Conversation state and sessions are held in memory.
 - Labels come from an LLM, so a mood label can differ slightly between runs.
