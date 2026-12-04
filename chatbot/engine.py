@@ -23,7 +23,7 @@ pending_questions = {}
 def create_tickets_for(session_id, sentiment):
     state = get_state(session_id)
     lines = []
-    outcomes = process_conversation(state.history, session_id, sentiment, state.risk_type)
+    outcomes = process_conversation(state.history, session_id, sentiment, state.risk_type, skip_known=True)
     for r in outcomes:
         if r["status"] == "created":
             t = r["ticket"]
@@ -103,17 +103,16 @@ def handle_message(customer_id, message, user_level=DEFAULT_USER_LEVEL, region=N
             reply = reply + "\n\n" + localize_kb(kb, language)
 
     extra, outcomes = [], []
-    if state.escalated and session_id not in ticketed:
-        extra, outcomes = create_tickets_for(session_id, analysis["sentiment"])
-    if extra:
-        reply = reply + "\n\n" + localize_text("\n".join(extra), language)
-    
-    reply = clean_text(reply)
-    output = {**result, "reply": reply, "tickets": outcomes, "kb": kb,
-              "session": session, "clarification": reason}
-    if state.escalated and session_id not in ticketed:
+    if state.escalated and (session_id not in ticketed or analysis["is_complaint"]):
         extra, outcomes = create_tickets_for(session_id, analysis["sentiment"])
         files.sync_evidence(session_id)
+    if extra:
+        reply = reply + "\n\n" + localize_text("\n".join(extra), language)
+
+    reply = clean_text(reply)
+    state.history[-1]["content"] = reply
+    output = {**result, "reply": reply, "tickets": outcomes, "kb": kb,
+              "session": session, "clarification": reason}
     monitor.record_message(output, (time.perf_counter() - started) * 1000)
     return output
 

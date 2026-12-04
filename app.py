@@ -11,6 +11,7 @@ from Task_4.filters import allowed_by_access, valid_on
 from Task_4.loader import load_documents
 from chatbot.engine import handle_message, run_timeouts
 from chatbot.files import deliver_finished, handle_upload  # NEW (Task 5)
+from Task_2.routing import release_ticket
 
 st.title("CUSTOMER SUPPORT CHATBOT 🤖")
 
@@ -107,6 +108,9 @@ if last:
 st.header("All tickets")
 for tk in tickets.values():
     st.write(f"{tk.ticket_id} | {tk.priority} | {tk.category} | {tk.status} | {tk.assigned_to or tk.queue}")
+    if tk.status in ("open", "escalated") and st.button(f"Resolve {tk.ticket_id}", key=tk.ticket_id):
+        release_ticket(tk)
+        st.rerun()
 
 with st.expander("Knowledge base (demo view)"):
     today = clock.get_now().date()

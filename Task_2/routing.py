@@ -2,6 +2,7 @@
 
 from Task_1 import config as clock
 from Task_2 import config
+from Task_2.tickets import tickets
 
 def find_agent(category):
     candidates = [
@@ -42,8 +43,13 @@ def assign_ticket(ticket):
     return ticket
 
 def release_ticket(ticket):
+    if ticket.status == "resolved":
+        return
     for a in config.AGENTS:
         if a["name"] == ticket.assigned_to and a["workload"] > 0:
             a["workload"] -= 1
-        ticket.status = "resolved"
+    ticket.status = "resolved"
+    for t in tickets.values():
+        if t.status in ("open", "escalated") and t.queue in ("waiting_queue", "supervisor_queue"):
+            assign_ticket(t)
 

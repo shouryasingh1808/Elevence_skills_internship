@@ -1,20 +1,31 @@
 from Task_2.extractor import extract_ticket_info , find_missing , question_for
 
-from Task_2.tickets import create_ticket
+from Task_2.tickets import create_ticket, tickets
 from Task_2.priority import calculate_priority
 from Task_2.duplicates import link_ticket , classify_issue
 from Task_2.sla import get_due_time
 from Task_2.routing import assign_ticket
 from Task_2.handoff import build_handoff
 
-def process_conversation(history , session_id, sentiment="neutral" , risk_type ="none"):
+def has_ticket(session_id, issue):
+    return any(t.session_id == session_id and t.category == issue["category"]
+               and (t.order_id or "").lower() == (issue["order_id"] or "").lower()
+               for t in tickets.values())
+
+RISK_CATEGORY = {"duplicate_payment": "billing", "account_compromise": "account"}
+
+def process_conversation(history, session_id, sentiment="neutral", risk_type="none", skip_known=False):
     info = extract_ticket_info(history)
     if info["failed"]:
         return [{
             "status" : "extraction_failed" , "error" : info.get("error")
         }]
     results = []
+    target = RISK_CATEGORY.get(risk_type)
+    matched = any(i["category"] == target for i in info["issues"])
     for issue in info["issues"]:
+        if skip_known and has_ticket(session_id, issue):
+            continue
         missing = find_missing(info["contact"] , issue)
         if missing:
             results.append({
@@ -30,7 +41,8 @@ def process_conversation(history , session_id, sentiment="neutral" , risk_type =
             "contact" : info["contact"],
             "issue" : issue["issue"],
         })
-        severity = "critical" if risk_type!="none" else issue["severity"]
+        applies = risk_type != "none" and (not matched or issue["category"] == target)
+        severity = "critical" if applies else issue["severity"]
         ticket = create_ticket(
             customer=info["customer_name"],
             order_id=issue["order_id"],

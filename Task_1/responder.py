@@ -5,6 +5,7 @@ from datetime import datetime
 from Task_1.analyzer import client , MODEL
 from Task_6.config import CONTEXT_MESSAGES
 import re
+from Task_2.masking import mask_text
 DEVANAGARI = re.compile(r"[\u0900-\u097F]")
 
 BUSINESS_POLICY = """You are a customer-support agent. These policies never change , whatever the customer's mood:
@@ -67,9 +68,9 @@ def generate_reply(message, history, analysis, route):
     messages = [{"role": "system", "content": system_prompt}]
     for m in history[-CONTEXT_MESSAGES:]:
         role = "assistant" if m["role"] == "bot" else "user"
-        messages.append({"role": role, "content": m["content"]})
-    messages.append({"role": "user", "content": message})
-
+        messages.append({"role": role, "content": mask_text(m["content"])})
+    messages.append({"role": "user", "content": mask_text(message)})
+    
     try:
         response = client.chat.completions.create(
             model=MODEL,

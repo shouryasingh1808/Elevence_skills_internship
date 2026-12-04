@@ -5,6 +5,7 @@ from datetime import datetime , timedelta
 from Task_1 import config as clock
 from Task_2 import config
 from Task_2.tickets import tickets
+from Task_2.priority import calculate_priority, ORDER
 
 def is_working_day(day):
     return day.weekday() not in config.WEEKEND_DAYS and day.isoformat() not in config.HOLIDAYS
@@ -86,7 +87,12 @@ def check_all_tickets():
     for ticket in tickets.values():
         if ticket.status in ("resolved" , "closed" , "duplicate"):
             continue
-
+        score, priority, _ = calculate_priority(ticket)
+        ticket.priority_score = score
+        if ORDER.index(priority) < ORDER.index(ticket.priority):
+            _log(ticket, "priority_raised", f"{ticket.priority} to {priority}")
+            ticket.priority = priority
+            
         result = check_sla(ticket)
         ticket.sla_status = result["status"]
         ticket.due_at = result["due_at"]

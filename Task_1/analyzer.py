@@ -5,6 +5,7 @@ import json
 from dotenv import load_dotenv
 from groq import Groq
 from Task_6.config import CONTEXT_MESSAGES
+from Task_2.masking import mask_text
 
 
 load_dotenv()
@@ -70,7 +71,7 @@ def analyze_message(message, history=None):
     f"CONVERSATION HISTORY:\n{history_text}\n\n"
     f"LATEST CUSTOMER MESSAGE:\n{message}"
     )
-
+    user_prompt = mask_text(user_prompt)
     try:
         response = client.chat.completions.create(
             model = MODEL,

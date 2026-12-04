@@ -46,3 +46,6 @@ urllib3==2.8.0
 uvicorn==0.54.0
 watchdog==6.0.0
 websockets==17.2
+pytesseract==0.3.13
+pypdfium2==5.15.2
+scikit-learn==1.9.1

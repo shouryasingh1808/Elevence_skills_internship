@@ -5,6 +5,7 @@ import re
 from Task_1.analyzer import client, MODEL
 from Task_6.config import BASE_LANGUAGE
 from Task_6.entities import check_preserved
+from Task_2.masking import mask_text
 
 DEVANAGARI = re.compile(r"[\u0900-\u097F]")
 ATTEMPTS = 2
@@ -72,6 +73,7 @@ def ask_llm(system, text):
 
 
 def translate_question(question, language):
+    question = mask_text(question)
     if language == BASE_LANGUAGE:
         return {"text": question, "ok": True, "problems": []}
     system = (

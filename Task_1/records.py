@@ -5,6 +5,7 @@ from pathlib import Path
 
 from Task_1 import config
 from Task_1.analyzer import client , MODEL
+from Task_2.masking import mask_text
 
 RECORDS_FILE = Path(__file__).resolve().parent.parent / "Data" / "escalations.jsonl"   # makes the file at correct path always..
 
@@ -16,7 +17,7 @@ SUMMARY_PROMPT = (
 )
 
 def summarize_conversation(history):
-    text = "\n".join(f"{m['role']}: {m['content']}" for m in history)
+    text = mask_text("\n".join(f"{m['role']}: {m['content']}" for m in history))
     try:
         response = client.chat.completions.create(
             model=MODEL,
@@ -29,10 +30,10 @@ def summarize_conversation(history):
         )
         summary = response.choices[0].message.content
         if summary and summary.strip():
-            return summary.strip()
+            return mask_text(summary.strip())
     except Exception as e:
         print(f"[summary failed: {e}]")
-    return " | ".join(f"{m['role']}: {m['content']}" for m in history[-3:])
+    return mask_text(" | ".join(f"{m['role']}: {m['content']}" for m in history[-3:]))
 
 def build_record(state , triggers , route):
     return {
