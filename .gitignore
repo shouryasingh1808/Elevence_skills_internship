@@ -14,3 +14,10 @@ Data/versions/
 Data/pipeline_manifest.json
 Data/pipeline_audit.jsonl
 Data/pipeline_metrics.jsonl
+Data/task3_demo/
+Data/task5_demo/
+Data/demo_files/
+Data/task5_samples/
+Data/uploads/
+Data/task5_evidence.jsonl
+Data/task5_uploads.json
