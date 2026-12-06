@@ -3,6 +3,7 @@
 import re
 
 from Task_4.query import MONTHS, make_date
+from Task_5.config import PRODUCT_NAMES
 
 ORDER_ID = re.compile(r"\b(?:ORD|0RD)[-\s]?(\d{3,})\b", re.I)
 INVOICE = re.compile(r"\bINV-\d{4}-\d{3,}\b", re.I)
@@ -15,8 +16,10 @@ NUMERIC_DATE = re.compile(r"\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\b")
 DAY_FIRST = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+),?\s+(\d{4})\b")
 MONTH_FIRST = re.compile(r"\b([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b")
 
-FIELDS = ["order_ids", "dates", "amounts", "product_codes", "error_codes"]
+NAMES = "|".join(sorted(PRODUCT_NAMES, key=len, reverse=True))
+PRODUCT_NAME = re.compile(rf"\b({NAMES})s?\b", re.I)
 
+FIELDS = ["order_ids", "dates", "amounts", "product_codes", "error_codes", "product_names"]
 
 def find_dates(text):
     found = set()
@@ -46,6 +49,7 @@ def extract_facts(text):
         "amounts": sorted({float(a.replace(",", "")) for a in AMOUNT.findall(text)}),
         "products": [p.strip() for p in PRODUCT_LINE.findall(text)],
         "product_codes": sorted(set(PRODUCT_CODE.findall(text))),
+        "product_names": sorted({name.lower() for name in PRODUCT_NAME.findall(text)}),
         "error_codes": sorted({clean_error_code(c) for c in ERROR_CODE.findall(text)}),
     }
     facts["missing"] = [field for field in FIELDS if not facts[field]]

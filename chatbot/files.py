@@ -13,7 +13,8 @@ session_files = {}
 job_context = {}
 
 FIELD_NAMES = {"order_ids": "order ID", "dates": "date", "amounts": "amount",
-               "product_codes": "product code", "error_codes": "error code"}
+               "product_codes": "product code", "error_codes": "error code",
+               "product_names": "product"}
 FRIENDLY = [("blurred", "the image is blurred"), ("too small", "the image is too small"),
             ("hard to read", "the text is hard to read"),
             ("almost no readable text", "there is almost no readable text")]

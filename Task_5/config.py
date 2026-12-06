@@ -25,3 +25,4 @@ EVIDENCE_FILE = DATA / "task5_evidence.jsonl"
 UPLOAD_INDEX = DATA / "task5_uploads.json"
 RETENTION_HOURS = 24           
 JOB_TIME_LIMIT_SECONDS = 30   
+PRODUCT_NAMES = ["laptop bag", "phone case", "smartphone", "headphones", "charger", "laptop"]
