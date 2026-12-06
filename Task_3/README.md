@@ -35,7 +35,7 @@ The scheduler runs at 02:00 and retries a failed run after 15, 30 and 60 minutes
 
 The cases use simulated quality and health checks, so they test the pipeline logic, not the LLM's answers. They cover unauthorised access, duplicates, invalid files, prompt injection, the maintenance window, a quality drop, an unhealthy update, a service outage, scheduler retries and manual rollback.
 
-![Task 3 tests](../Docs/screenshots/task3_run_cases.png)
+![Task 3 tests](../Docs/screenshots/task3_run_cases.jpeg)
 
 ## Known limits
 

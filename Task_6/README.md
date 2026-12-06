@@ -39,7 +39,7 @@ The bot asks instead of guessing when the language is unclear or unsupported, or
 
 The cases cover each language, switching language, a complaint with a question, spelling mistakes, follow-ups, unsupported languages, the 30-minute and 24-hour boundaries, customer isolation and a corrected order ID.
 
-![Task 6 tests](../Docs/screenshots/task6_run_cases.png)
+![Task 6 tests](../Docs/screenshots/task6_run_cases.jpeg)
 
 ## Known limits
 

@@ -53,7 +53,7 @@ The result has one of five statuses: `answered`, `clarify`, `refused`, `rejected
 
 Result: **14/14 passed.** Cases cover an expired policy, a future-dated policy, a historical question, a restricted document, a prompt injection inside a document, a regional conflict, an ambiguous product, missing evidence and an invalid date.
 
-![Task 4 tests](../Docs/screenshots/task4_run_cases.png)
+![Task 4 tests](../Docs/screenshots/task4_run_cases.jpeg)
 
 ## Known limits
 
