@@ -44,6 +44,8 @@ In the chatbot, `chatbot/files.py` replies in the customer's language and attach
 
 The cases cover clean, mismatched, blurred, tiny and empty images, text and scanned PDFs, hidden instructions, a disguised program, missing values, masked logs, delayed processing, expiry and ticket evidence.
 
+![Task 5 tests](../Docs/screenshots/task5_run_cases.png)
+
 ## Known limits
 
 - OCR is set to English only and can misread characters.

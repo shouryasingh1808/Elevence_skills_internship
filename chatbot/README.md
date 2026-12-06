@@ -27,3 +27,5 @@ This folder connects the six tasks into one chatbot. The main app (`app.py`) use
 ## Test
 
     python -m chatbot.run_cases      # needs Groq
+
+![Chatbot tests](../Docs/screenshots/chatbot_run_cases.png)

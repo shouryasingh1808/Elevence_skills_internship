@@ -1,16 +1,19 @@
 """Task 4 run_cases: runs the knowledge assistant test cases and shows Pass/Fail..."""
 
+import re
 import json 
 from datetime import datetime
 from pathlib import Path
 from Task_1 import config as clock
 from Task_4.assistant import answer_question
+
 CASES_FILE = Path(__file__).resolve().parent.parent / "Data" / "task4_test_cases.json"
 DEFAULT_TODAY = "2026-10-22"
 
 def check_result(expect , result):
     problems = []
     text = " ".join((result["answer"] or "").lower().split())
+    text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text)
     sources = result["sources"]
     if "status" in expect and result["status"] != expect["status"]:
         problems.append(f"status: expected {expect["status"]}, got: {result["status"]}")
