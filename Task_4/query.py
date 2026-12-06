@@ -17,6 +17,10 @@ def extract_date(question):
     if iso:
         return make_date(*iso.groups())
 
+    numeric = re.search(r"\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\b", question)
+    if numeric:
+        return make_date(numeric.group(3), numeric.group(2), numeric.group(1))  # day first
+
     for m in re.finditer(r"(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+),?\s+(\d{4})", question):
         month = MONTHS.get(m.group(2)[:3].lower())
         if month:

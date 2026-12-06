@@ -1,5 +1,6 @@
 """Task 5 config: folders and OCR settings."""
 
+import shutil
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "Data"
@@ -7,7 +8,7 @@ SAMPLE_FOLDER = DATA / "task5_samples"
 UPLOAD_FOLDER = DATA / "uploads"
 
 OCR_LANGUAGE = "eng"
-TESSERACT_CMD = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+TESSERACT_CMD = shutil.which("tesseract") or r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 
 MAX_FILE_MB = 10
 MAX_PIXELS = 25_000_000      

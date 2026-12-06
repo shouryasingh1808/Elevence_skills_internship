@@ -1,28 +1,32 @@
-# Base Chatbot
+# Base Chatbot (training)
 
-The FAQ chatbot from the training course, kept as the starting point of this internship. It is separate from the main app. The full project overview is in the [main README](../README.md).
+This is the FAQ chatbot I made in the training. I did not change it. See the [main README](../README.md) for the whole project.
 
 ## How it works
 
-`dataset.csv` is turned into embeddings (`hkunlp/instructor-large`) and stored in a FAISS index. A question retrieves the closest rows, and a Groq model (`llama-3.3-70b-versatile`) answers only from them.
+`dataset.csv` is turned into embeddings and saved in a FAISS index. For a question the closest rows are found and a Groq model answers only from them.
 
 ## Files
 
-| File | Purpose |
+| File | What it does |
 |---|---|
 | `main.py` | Streamlit screen |
-| `langchain_helper.py` | Index building and the question-answer chain |
-| `dataset.csv` | FAQ data |
+| `langchain_helper.py` | Builds the index and the question answer chain |
+| `dataset.csv` | The FAQ data (76 questions) |
 
-## Run
+## Use in the main chatbot
 
-Its libraries (LangChain, FAISS, embedding packages) are **not** in the main `requirements.txt`, so install them separately. Run from inside this folder, with `GROQ_API_KEY` in `.env`:
+The main chatbot reads `dataset.csv` through `chatbot/faq.py`. When the policy documents have no answer for a question, it searches these FAQs with the same search and source check as Task 4.
+
+## Run it alone
+
+Its packages (LangChain, FAISS, embeddings) are not in the main `requirements.txt`. Install them in a separate environment, put `GROQ_API_KEY` in `.env` and run:
 
     cd Base_chatbot
     streamlit run main.py
 
-Press **Create Knowledgebase** once before asking questions.
+Click **Create Knowledgebase** once before asking questions.
 
 ## Credits
 
-Adapted from the training course repository `aslin72/GEN---AI-course`.
+From the training course repo `aslin72/GEN---AI-course`.

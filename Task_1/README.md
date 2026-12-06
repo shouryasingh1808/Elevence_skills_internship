@@ -26,6 +26,10 @@ Reads every customer message, understands the mood and risk, adjusts the reply t
 | `pipeline.py` | Runs one message through all steps, and the automatic timeout check |
 | `run_cases.py` | Test runner (PASS or FAIL per case) |
 
+## Privacy
+
+Email, phone and card numbers are masked before a message goes to the LLM and before an escalation summary is saved.
+
 ## Settings
 
 Everything is in `config.py`: business days and hours, the number of negative messages that escalate, the 15-minute limit. `set_time()` and `clear_time()` simulate the clock for after-hours and timeout tests.
@@ -41,6 +45,6 @@ Result: **14/14 passed.** Cases cover sarcasm (English and Hinglish), calm high-
 ## Known limits
 
 - `LOW_CONFIDENCE_THRESHOLD` exists in `config.py` but is not used. Clarification questions use the thresholds in `Task_6/config.py`.
-- Task 1 sends the message text to the LLM without masking, and the escalation summary is saved without masking.
-- Conversation state and sessions are held in memory.
+- Conversation state is kept in memory.
+- The 15 minute check runs in the background timer (every minute), so it can be up to a minute late.
 - Labels come from an LLM, so a mood label can differ slightly between runs.

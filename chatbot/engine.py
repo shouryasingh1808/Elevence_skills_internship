@@ -2,7 +2,10 @@
 
 import time
 
+import threading
+
 from chatbot import files
+from chatbot.faq import load_faqs
 from Task_1.pipeline import handle_message as task1_message, get_state, check_timeouts
 from Task_2.pipeline import process_conversation
 from Task_2.sla import check_all_tickets
@@ -56,6 +59,11 @@ def run_knowledge_base(message, language, user_level, region, prefix=None):
             retry = answer_question(fixed, user_level=user_level, region=region)
             if retry["status"] != "refused":
                 kb, english = retry, fixed
+    if kb["status"] == "refused":
+        # nothing in the policy documents: try the FAQs of the training chatbot
+        faq = answer_question(english, user_level=user_level, region=region, docs=load_faqs())
+        if faq["status"] != "refused":
+            kb = faq
     return kb, english
 
 
@@ -117,10 +125,11 @@ def handle_message(customer_id, message, user_level=DEFAULT_USER_LEVEL, region=N
     return output
 
 
-def run_timeouts():
+def run_timeouts(include_files=True):
     records = check_timeouts()
     made = []
     for record in records:
+        monitor.record("escalation", conditions=record["conditions"])
         session_id = record["session_id"]
         if session_id in ticketed:
             continue
@@ -129,5 +138,40 @@ def run_timeouts():
 
     ended = expire_idle_sessions(summarize_session)
     sla_events = check_all_tickets()
+    # the background timer must not take the file notifications, the app shows them
+    file_part = files.housekeeping() if include_files else {"files_deleted": files.storage.purge_expired(),
+                                                              "file_notifications": []}
     return {"timeouts": records, "tickets": made, "sessions_ended": ended,
-            "sla_events": sla_events, **files.housekeeping()}
+            "sla_events": sla_events, **file_part}
+
+
+timer_started = False
+
+
+def background_tick():
+    """One round of the automatic work: timeouts, sessions, SLAs, KB update schedule and health check."""
+    run_timeouts(include_files=False)
+    from Task_3.activation import run_health_check
+    from Task_3.health import health_check
+    from Task_3.pipeline import run_update
+    from Task_3.scheduler import tick
+    tick(lambda: run_update("scheduler", "admin"))
+    run_health_check(health_check)
+
+
+def start_timer(seconds=60):
+    """Runs background_tick every minute so nothing waits for a button press. Starts only once."""
+    global timer_started
+    if timer_started:
+        return
+    timer_started = True
+
+    def loop():
+        while True:
+            time.sleep(seconds)
+            try:
+                background_tick()
+            except Exception as e:
+                print(f"[timer failed: {e}]")
+
+    threading.Thread(target=loop, daemon=True).start()

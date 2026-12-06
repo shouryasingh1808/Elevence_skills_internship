@@ -9,11 +9,14 @@ from Task_3 import monitor
 from Task_4.config import ACCESS_LEVELS
 from Task_4.filters import allowed_by_access, valid_on
 from Task_4.loader import load_documents
+from chatbot import engine
 from chatbot.engine import handle_message, run_timeouts
 from chatbot.files import deliver_finished, handle_upload  # NEW (Task 5)
 from Task_2.routing import release_ticket
 
 st.title("CUSTOMER SUPPORT CHATBOT 🤖")
+
+engine.start_timer()  # automatic timeouts, SLA checks, KB update schedule
 
 if "chats" not in st.session_state:  # NEW (Task 6): har customer ki apni chat
     st.session_state.chats = {}

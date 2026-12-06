@@ -9,7 +9,10 @@ ORDER_ID = re.compile(r"\b(?:ORD|0RD)[-\s]?(\d{3,})\b", re.I)
 INVOICE = re.compile(r"\bINV-\d{4}-\d{3,}\b", re.I)
 PRODUCT_CODE = re.compile(r"\b(?!ORD|INV|ERR)[A-Z]{2,5}-\d{3,}\b")
 PRODUCT_LINE = re.compile(r"^\s*Product\s*:\s*(.+)$", re.I | re.M)
-AMOUNT = re.compile(r"(?:Rs\.?|INR|₹|\$)\s?(\d[\d,]*(?:\.\d{1,2})?)", re.I)
+NUMBER = r"(\d[\d,]*(?:\.\d{1,2})?)"
+AMOUNT = re.compile(r"(?:Rs\.?|INR|₹|\$)\s?" + NUMBER, re.I)
+AMOUNT_AFTER = re.compile(NUMBER + r"\s?(?:rupees?|rs\b|inr\b)", re.I)
+AMOUNT_LABEL = re.compile(r"\b(?:total|amount|amount paid|paid|charged)\s*:\s*" + NUMBER, re.I)
 ERROR_CODE = re.compile(r"\berror(?:\s+code)?\s*[:#-]?\s*(0x[0-9A-F]{3,8}|[A-Z]{1,3}-?\d{2,5}|\d{3,5})\b", re.I)
 ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 NUMERIC_DATE = re.compile(r"\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\b")
@@ -46,7 +49,8 @@ def extract_facts(text):
         "order_ids": sorted({f"ORD-{digits}" for digits in ORDER_ID.findall(text)}),
         "invoice_numbers": sorted({m.upper() for m in INVOICE.findall(text)}),
         "dates": find_dates(text),
-        "amounts": sorted({float(a.replace(",", "")) for a in AMOUNT.findall(text)}),
+        "amounts": sorted({float(a.replace(",", "")) for pattern in (AMOUNT, AMOUNT_AFTER, AMOUNT_LABEL)
+                           for a in pattern.findall(text)}),
         "products": [p.strip() for p in PRODUCT_LINE.findall(text)],
         "product_codes": sorted(set(PRODUCT_CODE.findall(text))),
         "product_names": sorted({name.lower() for name in PRODUCT_NAME.findall(text)}),

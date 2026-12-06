@@ -38,6 +38,6 @@ The cases use simulated quality and health checks, so they test the pipeline log
 ## Known limits
 
 - Only `.txt` documents are accepted.
-- The scheduler does not run by itself: `tick()` must be called by the demo or an external timer.
+- The scheduler runs inside the app timer (every minute). If the app is not running at 02:00, the update waits till it starts again.
 - The update does not lock the folders, so two runs at the same time are not protected.
 - The health check asks only a small sample of the golden questions.

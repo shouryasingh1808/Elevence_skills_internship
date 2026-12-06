@@ -1,52 +1,60 @@
 # Elevence Support Chatbot
 
-A customer-support chatbot that understands how the customer feels, answers from a controlled knowledge base, checks uploaded files, works in several languages and turns unresolved problems into prioritised support tickets.
+This is my internship project for Elevence Skills. It is a customer support chatbot. It reads how the customer feels, answers questions from a knowledge base, checks files that the customer uploads, talks in a few languages and makes support tickets when a problem is not solved.
 
-Built with Python, Streamlit, the Groq LLM API (`openai/gpt-oss-120b`), scikit-learn and Tesseract OCR.
+I used Python, Streamlit, the Groq API (`openai/gpt-oss-120b`), scikit-learn and Tesseract OCR.
 
-## Tasks
+## The 6 tasks
 
-| Task | What it adds | Details |
+| Task | What I built | Folder |
 |---|---|---|
-| 1. Sentiment and escalation | Mood and risk detection, tone-based replies, escalation, time-based queues | [Task_1](Task_1/README.md) |
-| 2. Ticketing | Ticket extraction, priority, SLA, agent routing, duplicates, handoff note | [Task_2](Task_2/README.md) |
-| 3. Knowledge base updates | Validation, quarantine, quality gate, versions, rollback, scheduler, monitoring | [Task_3](Task_3/README.md) |
-| 4. Knowledge assistant | Cited answers with access, date, region and product rules | [Task_4](Task_4/README.md) |
-| 5. File analysis | Safe upload, OCR, comparison with the customer's claim, retention | [Task_5](Task_5/README.md) |
-| 6. Multilingual and sessions | English, Hindi, Hinglish, Spanish, French; session summaries | [Task_6](Task_6/README.md) |
+| 1 | Mood and risk detection, escalation, queues | [Task_1](Task_1/README.md) |
+| 2 | Support tickets, priority, SLA, agents | [Task_2](Task_2/README.md) |
+| 3 | Knowledge base update pipeline | [Task_3](Task_3/README.md) |
+| 4 | Knowledge assistant with sources | [Task_4](Task_4/README.md) |
+| 5 | Screenshots, invoices and PDFs | [Task_5](Task_5/README.md) |
+| 6 | Languages and sessions | [Task_6](Task_6/README.md) |
 
-## Design idea
+All tasks are joined in one chatbot ([chatbot](chatbot/README.md)). The chatbot I made in the training is in [Base_chatbot](Base_chatbot/README.md), and its FAQ data is also used as a fallback answer source.
 
-The LLM **understands and writes** text (mood, intent, extracted details, answers, translations). Rules in Python **decide** (escalation, queue, priority, deadline, document access, file verdict, activation and rollback). Decisions are therefore predictable and testable, and a simulated clock (`set_time`) makes time-based cases reproducible.
+## Main idea
 
-## How a message flows
+The LLM only reads and writes text (mood, intent, answers, translations). The decisions are made by normal Python rules: when to escalate, which queue, which priority, who can see a document, if a file is okay. This way the result is the same every time and it is easy to test. For time based cases I use a fake clock (`set_time`).
 
-`chatbot/engine.py`: open or restore the session (6), analyse the message (1), pick the language (6), ask for clarification if unsure (6), answer from the knowledge base for questions (4), create tickets if escalated (2), record monitoring data (3). Uploaded files go through `chatbot/files.py` (5).
+## How one message goes
 
-## Project structure
+1. Session is opened or restored (Task 6).
+2. Mood, risk, intent and language are checked (Task 1, 6).
+3. If the language or intent is not clear, the bot asks a question (Task 6).
+4. Questions are answered from the knowledge base, and if nothing is found, from the training FAQs (Task 4).
+5. If the case is escalated, tickets are made (Task 2).
+6. Latency and failures are saved for monitoring (Task 3).
 
-| Folder / file | Purpose |
+A timer in the background runs every minute for the things that must happen without a message: the 15 minute timeout, idle sessions, SLA checks, expired files, and the knowledge base update schedule.
+
+## Folders
+
+| Folder / file | What is inside |
 |---|---|
-| `Task_1/` to `Task_6/` | One package per task, each with its own README |
-| [`chatbot/`](chatbot/README.md) | Joins the tasks: `engine.py` (messages), `files.py` (uploads) |
-| `app.py` | Main Streamlit app |
-| `app_task1.py` to `app_task6.py` | Separate demo per task |
-| `Data/` | Knowledge base, test cases and runtime data |
-| [`Base_chatbot/`](Base_chatbot/README.md) | Chatbot from the training course (separate from the main app) |
-| `Docs/screenshots/` | Test run screenshots |
+| `Task_1` to `Task_6` | Code of each task, with its own README and test runner |
+| `chatbot/` | Joins everything (`engine.py`, `files.py`, `faq.py`) |
+| `app.py` | Main app |
+| `app_task1.py` to `app_task6.py` | One demo app for each task |
+| `Data/` | Knowledge base documents and test cases |
+| `Base_chatbot/` | Chatbot from the training |
+| `Docs/screenshots/` | Screenshots of test runs |
 
-## Setup
+## How to run
 
-1. Python 3.12 or newer (required by the pinned NumPy version).
-2. Install Tesseract OCR (macOS: `brew install tesseract`, Ubuntu: `sudo apt install tesseract-ocr`, Windows: the Tesseract installer). Set `TESSERACT_CMD` in `Task_5/config.py` to its path, or `None` if it is on the PATH.
-3. Create a virtual environment and install the packages:
+1. Python 3.12 or newer.
+2. Install Tesseract OCR (Windows: installer, Mac: `brew install tesseract`, Linux: `sudo apt install tesseract-ocr`). The path is found automatically if it is in PATH.
+3. Make a virtual environment and install the packages:
 
         python -m venv .venv
         source .venv/bin/activate        # Windows: .venv\Scripts\activate
         pip install -r requirements.txt
-        pip install pytesseract pypdfium2 scikit-learn
 
-4. Create a `.env` file in the project root:
+4. Make a `.env` file with your key:
 
         GROQ_API_KEY=your_key_here
 
@@ -54,30 +62,29 @@ The LLM **understands and writes** text (mood, intent, extracted details, answer
 
         streamlit run app.py
 
-## Using the app
-
-The sidebar selects the customer ID, user level, region and an optional fake time. **Run timeouts** applies the 15-minute escalation, ends idle sessions, checks SLAs, deletes expired files and delivers finished file jobs.
+In the sidebar there is a fake time option and a **Run timeouts** button. The same work is also done by the background timer.
 
 ## Tests
 
-| Command | Cases | Needs |
-|---|---|---|
-| `python -m Task_1.run_cases` | 14 | Groq |
-| `python -m Task_2.run_cases` | 15 | Groq |
-| `python -m Task_3.run_cases` | 12 | simulated quality and health checks |
-| `python -m Task_4.run_cases` | 14 | Groq |
-| `python -m Task_5.run_cases` | 15 | Tesseract |
-| `python -m Task_6.run_cases` | 18 | Groq |
-| `python -m chatbot.run_cases` | 18 | Groq |
+| Command | Cases |
+|---|---|
+| `python -m Task_1.run_cases` | 14 |
+| `python -m Task_2.run_cases` | 15 |
+| `python -m Task_3.run_cases` | 12 |
+| `python -m Task_4.run_cases` | 14 |
+| `python -m Task_5.run_cases` | 15 |
+| `python -m Task_6.run_cases` | 18 |
+| `python -m chatbot.run_cases` | 18 |
 
-Runners that call the LLM can occasionally differ between runs.
+Task 1, 2, 4, 6 and chatbot call the Groq API, so one result can sometimes change between runs. Task 3 uses a fake quality check and Task 5 only needs Tesseract.
 
-## Known limits
+## Limits
 
-- Tickets, sessions and the background file queue are held in memory and are lost on restart.
-- The user level, region and customer ID are chosen in the demo. A real system would take them from a login.
-- Prompt-injection detection is a list of English patterns and cannot catch every wording.
+- Tickets, sessions and the file queue are kept in memory. They are lost when the app restarts.
+- User level, region and customer ID are chosen in the demo. A real system would use a login.
+- Injection detection looks for English phrases only.
+- The background timer runs only while the app is running.
 
 ## Credits
 
-The base chatbot comes from the training course repository (`aslin72/GEN---AI-course`) and was adapted for this internship.
+The base chatbot is from the training course repo `aslin72/GEN---AI-course`.

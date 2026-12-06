@@ -9,7 +9,7 @@ Reads an uploaded image or PDF, compares it with what the customer wrote and kee
 3. **Read.** Tesseract OCR for images and scanned pages; the text layer for text PDFs.
 4. **Injection check.** A file containing instructions is rejected.
 5. **Quality check.** A small, blurred or hard-to-read file asks for a better one.
-6. **Extract facts** with regular expressions: order ID, date, amount, product code, error code. Missing values stay empty and are never guessed.
+6. **Extract facts** with regular expressions: order ID, date, amount (`Rs 499`, `499 INR`, `Total: 1,499.00`), product name, product code, error code. Missing values stay empty and are never guessed.
 7. **Compare** with the customer's messages.
 
 | Status | Meaning |
@@ -48,6 +48,8 @@ The cases cover clean, mismatched, blurred, tiny and empty images, text and scan
 
 - OCR is set to English only and can misread characters.
 - Facts are found by patterns, so unusual formats are missed.
+- Product names are found from a fixed list (`PRODUCT_NAMES` in `config.py`).
+- Product photos are not understood. Only the text in the picture is read, there is no image recognition.
 - Uploaded files are stored unencrypted until they expire.
 - Expired files are deleted only when the cleanup runs (**Run timeouts**), and queued results are delivered when the app checks again.
 - A file is compared with all the customer's messages in the session, so two orders in one conversation can be confused.

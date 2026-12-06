@@ -61,4 +61,5 @@ Result: **14/14 passed.** Cases cover an expired policy, a future-dated policy, 
 - Search is word based (TF-IDF), not semantic.
 - The user level and region are chosen in the demo. A real system would take them from a login.
 - Numbers written as words ("ten days") are not checked, only digits.
-- Dates are read in a few formats (2026-03-31, 15 Feb 2026, Feb 15, 2026).
+- Dates are read in a few formats (2026-03-31, 15 Feb 2026, Feb 15, 2026, 15/02/2026 as day first).
+- If nothing is found in the policy documents, the chatbot also searches the training FAQs (`chatbot/faq.py`).
